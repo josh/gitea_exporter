@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"iter"
+	"maps"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -50,9 +51,7 @@ func (c *client) get(ctx context.Context, path string, query url.Values, v any) 
 func pages[P, T any](ctx context.Context, c *client, path string, query url.Values, items func(P) []T) iter.Seq2[[]T, error] {
 	return func(yield func([]T, error) bool) {
 		q := url.Values{}
-		for k, v := range query {
-			q[k] = v
-		}
+		maps.Copy(q, query)
 		q.Set("limit", strconv.Itoa(pageSize))
 		for page := 1; ; page++ {
 			q.Set("page", strconv.Itoa(page))
